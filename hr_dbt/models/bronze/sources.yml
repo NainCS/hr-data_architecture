@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: bronze
+    database: hr
+    schema: bronze
+    tables:
+        - name: countries
+        - name: departments
+        - name: job_levels
+        - name: clients
+        - name: employees
+        - name: projects
+        - name: project_assignments
+        - name: timesheets
+        - name: client_feedback
