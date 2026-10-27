@@ -2,22 +2,27 @@
 import os
 import random
 from datetime import date, timedelta
+import sys
 
 import pandas as pd
 from dotenv import load_dotenv
 from faker import Faker
 from sqlalchemy import URL, create_engine
 
-
+#Size for the first run
 SEED = 42
 NUM_CLIENTS = 30
 NUM_EMPLOYEES = 200
 NUM_PROJECTS = 60
 
+#Size for add run 
+ADD_CLIENTS = 10
+ADD_EMPLOYEES = 150
+ADD_PROJECTS = 20
+
 Faker.seed(SEED)
 random.seed(SEED)
 fake = Faker()
-
 
 def get_engine():
     """Connect to Postgres using the settings in .env (no password in the code)."""
@@ -46,10 +51,10 @@ def insert(df, table, engine):
     df.to_sql(table, engine, if_exists="append", index=False)
     print(f"{table}: {len(df)} rows")
 
+def last_id(table, id_column, engine):
+    return read(f"SELECT COALESCE(MAX({id_column}), 0) AS n FROM {table}", engine)["n"][0]
 
-# ============================================================
-# 1. Lookup tables (written by hand, no Faker)
-# ============================================================
+#Lookups tables, by hand for simplicity
 def create_lookup_tables(engine):
     countries = pd.DataFrame(
         [
@@ -90,11 +95,11 @@ INDUSTRIES = ["Retail", "Banking", "Healthcare", "Technology",
               "Energy", "Telecommunications", "Manufacturing", "Logistics"]
 
 
-def create_clients(engine):
+def create_clients(engine, how_many=NUM_CLIENTS):
     country_ids = read("SELECT country_id FROM countries", engine)["country_id"].tolist()
 
     rows = []
-    for _ in range(NUM_CLIENTS):
+    for _ in range(how_many):
         rows.append({
             "name": fake.company(),
             "industry": random.choice(INDUSTRIES),
@@ -135,7 +140,7 @@ def make_email(first_name, last_name, used_emails):
     return email
 
 
-def create_employees(engine):
+def create_employees(engine, how_many=NUM_EMPLOYEES):
     countries_db = read("SELECT country_id, name FROM countries", engine)
     department_ids = read("SELECT department_id FROM departments", engine)["department_id"].tolist()
     level_ids = read("SELECT level_id FROM job_levels", engine)["level_id"].tolist()
@@ -146,9 +151,9 @@ def create_employees(engine):
         fakers[row["country_id"]] = Faker(LOCALES[row["name"]])
     country_ids = list(fakers.keys())
 
-    used_emails = set()
+    used_emails = set(read("SELECT email FROM employees", engine)["email"])
     rows = []
-    for _ in range(NUM_EMPLOYEES):
+    for _ in range(how_many):
         country_id = random.choice(country_ids)
         fake_local = fakers[country_id]
 
@@ -185,12 +190,12 @@ PROJECT_TYPES = ["Migration", "Platform", "Audit", "Dashboard",
                  "Integration", "Optimisation", "Rollout", "Redesign"]
 
 
-def create_projects(engine):
+def create_projects(engine, how_many=NUM_PROJECTS):
     client_ids = read("SELECT client_id FROM clients", engine)["client_id"].tolist()
     today = date.today()
 
     rows = []
-    for _ in range(NUM_PROJECTS):
+    for _ in range(how_many):
         start_date = fake.date_between(start_date="-2y", end_date="+60d")
         end_date = start_date + timedelta(days=random.randint(30, 365))
 
@@ -220,8 +225,8 @@ def create_projects(engine):
 ROLES = ["Analyst", "Developer", "Consultant", "Designer", "Project Lead"]
 
 
-def create_project_assignments(engine):
-    projects_db = read("SELECT project_id, start_date, end_date FROM projects",
+def create_project_assignments(engine, after_project_id=0):
+    projects_db = read(f"SELECT project_id, start_date, end_date FROM projects WHERE project_id > {after_project_id}",
                        engine, date_columns=["start_date", "end_date"])
     employees_db = read("SELECT employee_id, hire_date FROM employees",
                         engine, date_columns=["hire_date"])
@@ -252,9 +257,10 @@ def create_project_assignments(engine):
 # ============================================================
 # 6. Timesheets
 # ============================================================
-def create_timesheets(engine):
+def create_timesheets(engine, after_assignment_id=0):
     assignments_db = read(
-        "SELECT employee_id, project_id, assigned_from, assigned_to FROM project_assignments",
+        f"SELECT employee_id, project_id, assigned_from, assigned_to FROM project_assignments "
+        f"WHERE assignment_id > {after_assignment_id}",
         engine, date_columns=["assigned_from", "assigned_to"],
     )
     today = date.today()
@@ -280,9 +286,10 @@ def create_timesheets(engine):
 # ============================================================
 # 7. Client feedback
 # ============================================================
-def create_client_feedback(engine):
+def create_client_feedback(engine, after_project_id=0):
     rated_projects = read(
-        "SELECT project_id, start_date, end_date FROM projects WHERE status IN ('active', 'completed')",
+        f"SELECT project_id, start_date, end_date FROM projects "
+        f"WHERE status IN ('active', 'completed') AND project_id > {after_project_id}",
         engine, date_columns=["start_date", "end_date"],
     )
     today = date.today()
@@ -302,20 +309,8 @@ def create_client_feedback(engine):
     insert(pd.DataFrame(rows), "client_feedback", engine)
 
 
-# ============================================================
-# Run everything in order (parents before children)
-# ============================================================
-def main():
-    engine = get_engine()
-
-    # Safety check: refuse to run twice, so nothing gets duplicated
-    existing = read("SELECT COUNT(*) AS n FROM countries", engine)["n"][0]
-    if existing > 0:
-        print("The database already has data. To start fresh, run:")
-        print("    docker compose down -v")
-        print("    docker compose up -d")
-        return
-
+def build_full_history(engine):
+    """First run: the whole company history, in orderd"""
     create_lookup_tables(engine)
     create_clients(engine)
     create_employees(engine)
@@ -323,8 +318,43 @@ def main():
     create_project_assignments(engine)
     create_timesheets(engine)
     create_client_feedback(engine)
-    print("Done.")
 
+def add_more_data(engine):
+    """Later runs: new data on top of what is there"""
+    random.seed()
+    Faker.seed(random.randint(0, 1_000_000))
+
+    last_project = last_id("projects", "project_id", engine)
+    last_assignment = last_id("project_assignments", "assignment_id", engine)
+
+    create_clients(engine, how_many=ADD_CLIENTS)
+    create_employees(engine, how_many=ADD_EMPLOYEES)
+    create_projects(engine, how_many=ADD_PROJECTS)
+    create_project_assignments(engine, after_project_id=last_project)
+    create_timesheets(engine, after_assignment_id=last_assignment)
+    create_client_feedback(engine, after_project_id=last_project)
+
+
+def main():
+    engine = get_engine()
+    has_data = last_id("countries", "country_id", engine) > 0
+
+    if "--add" in sys.argv:
+        if not has_data:
+            print("The database is empty, Run without --add first.")
+            return
+        add_more_data(engine)
+    else:
+        if has_data:
+            print("The database already has data. to ADD more, run:")
+            print("    uv run python pipeline/generator.py --add")
+            print("To start fresh, run:")
+            print("    docker compose down -v")
+            print("    docker compose up -d")
+            return
+        build_full_history(engine)
+
+    print("Done")
 
 if __name__ == "__main__":
     main()
