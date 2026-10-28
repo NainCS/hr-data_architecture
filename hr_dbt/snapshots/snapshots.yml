@@ -1,0 +1,28 @@
+snapshots:
+  - name: employees_snapshots
+    relation: ref('employees_silver')
+    config:
+      schema: snapshots
+      unique_key: employee_id
+      strategy: timestamp
+      updated_at: updated_at
+      dbt_valid_to_current: "cast('9999-12-31' as timestamp)"
+    columns:
+      - name: dbt_scd_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: projects_snapshots
+    relation: ref('projects_silver')
+    config:
+      schema: snapshots
+      unique_key: project_id
+      strategy: timestamp
+      updated_at: updated_at
+      dbt_valid_to_current: "cast('9999-12-31' as timestamp)"
+    columns:
+      - name: dbt_scd_id
+        data_tests:
+          - unique
+          - not_null
