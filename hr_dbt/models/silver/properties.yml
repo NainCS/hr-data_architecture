@@ -1,0 +1,60 @@
+
+
+version: 2
+
+models:
+  - name: countries_silver
+    columns:
+      - name: country_id
+        data_tests: [unique, not_null]
+
+  - name: departments_silver
+    columns:
+      - name: department_id
+        data_tests: [unique, not_null]
+
+  - name: job_levels_silver
+    columns:
+      - name: level_id
+        data_tests: [unique, not_null]
+
+  - name: clients_silver
+    columns:
+      - name: client_id
+        data_tests: [unique, not_null]
+
+  - name: employees_silver
+    columns:
+      - name: employee_id
+        data_tests: [unique, not_null]
+      - name: department_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('departments_silver')
+                field: department_id
+
+  - name: projects_silver
+    columns:
+      - name: project_id
+        data_tests: [unique, not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['planned', 'active', 'completed', 'cancelled']
+
+  - name: project_assignments_silver
+    columns:
+      - name: assignment_id
+        data_tests: [unique, not_null]
+
+  - name: timesheets_silver
+    columns:
+      - name: timesheet_id
+        data_tests: [unique, not_null]
+
+  - name: client_feedback_silver
+    columns:
+      - name: feedback_id
+        data_tests: [unique, not_null]
