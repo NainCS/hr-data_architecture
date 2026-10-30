@@ -4,8 +4,31 @@ from datetime import date
 
 from db import fetch_all, insert_record
 
+def require_manager_login():
+    if st.session_state.get("manager_logged_in"):
+        if st.sidebar.button("Log out"):
+            st.session_state.manager_logged_in = False
+            st.rerun()
+        return
 
-st.title("Manager Insert")
+    st.title("Manager login")
+
+    with st.form("manager_login_form"):
+        password = st.text_input("Password", type="password")
+        submitted = st.form_submit_button("Log in")
+
+    if submitted:
+        if password == st.secrets["manager"]["password"]:
+            st.session_state.manager_logged_in = True
+            st.rerun()
+        else:
+            st.error("Incorrect password.")
+
+    st.stop()
+
+require_manager_login()
+
+st.title("Manager")
 st.write("Add new records to the HR database.")
 
 # Load existing records for dropdown menus
@@ -261,23 +284,45 @@ with tab6:
     if not clients:
         st.warning("Please add a client before adding a project.")
     else:
-        with st.form("project_form"):
-            project_name = st.text_input("Project name")
-            selected_client = st.selectbox(
-                "Client", clients, format_func=lambda row: row[1]
+        project_name = st.text_input("Project name")
+
+        selected_client = st.selectbox(
+            "Client",
+            clients,
+            format_func=lambda row: row[1],
+            key="project_client",
+        )
+
+        status = st.selectbox(
+            "Status",
+            ["planned", "active", "completed", "cancelled"],
+            key="project_status",
+        )
+
+        start_date = st.date_input(
+            "Start date",
+            value=date.today(),
+            key="project_start_date",
+        )
+
+        has_end_date = st.checkbox("Add end date")
+
+        end_date = None
+        if has_end_date:
+            end_date = st.date_input(
+                "End date",
+                value=start_date,
+                key="project_end_date",
             )
-            status = st.selectbox(
-                "Status", ["planned", "active", "completed", "cancelled"]
-            )
-            start_date = st.date_input("Start date", value=date.today())
-            has_end_date = st.checkbox("Add end date")
-            end_date = None
-            if has_end_date:
-                end_date = st.date_input("End date", value=date.today())
+
             budget = st.number_input(
-                "Budget (optional)", min_value=0.0, value=0.0, step=100.0
+                "Budget (optional)",
+                min_value=0.0,
+                value=0.0,
+                step=100.0,
+                key="project_budget",
             )
-            submitted = st.form_submit_button("Add Project")
+            submitted = st.button("Add Project")
 
         if submitted:
             if not project_name.strip():
