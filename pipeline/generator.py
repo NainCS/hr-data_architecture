@@ -148,7 +148,7 @@ def create_employees(engine, how_many=NUM_EMPLOYEES):
     # One Faker per country, so names match the country
     fakers = {}
     for _, row in countries_db.iterrows():
-        fakers[row["country_id"]] = Faker(LOCALES[row["name"]])
+        fakers[row["country_id"]] = Faker(LOCALES.get(row["name"], "en_US"))
     country_ids = list(fakers.keys())
 
     used_emails = set(read("SELECT email FROM employees", engine)["email"])
