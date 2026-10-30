@@ -1,0 +1,106 @@
+version: 2
+
+models:
+  - name: dim_date
+    columns:
+      - name: date_key
+        data_tests: [unique, not_null]
+
+  - name: dim_client
+    columns:
+      - name: client_id
+        data_tests: [unique, not_null]
+      - name: country_name
+        data_tests: [not_null]
+
+  - name: dim_employee
+    columns:
+      - name: employee_sk
+        data_tests: [unique, not_null]
+      - name: employee_id
+        data_tests: [not_null]
+      - name: department_name
+        data_tests: [not_null]
+      - name: level_title
+        data_tests: [not_null]
+      - name: country_name
+        data_tests: [not_null]
+      - name: valid_from
+        data_tests: [not_null]
+
+  - name: dim_project
+    columns:
+      - name: project_sk
+        data_tests: [unique, not_null]
+      - name: project_id
+        data_tests: [not_null]
+      - name: valid_from
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['planned', 'active', 'completed', 'cancelled']
+    
+  - name: fact_timesheet
+    columns:
+      - name: timesheet_id
+        data_tests: [unique, not_null]
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: employee_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_employee')
+                field: employee_sk
+      - name: project_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_project')
+                field: project_sk
+      - name: client_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_client')
+                field: client_id
+      - name: hours
+        data_tests: [not_null]
+
+  - name: fact_client_feedback
+    columns:
+      - name: feedback_id
+        data_tests: [unique, not_null]
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: project_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_project')
+                field: project_sk
+      - name: client_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_client')
+                field: client_id
+      - name: rating
+        data_tests: [not_null]
