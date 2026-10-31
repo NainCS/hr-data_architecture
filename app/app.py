@@ -3,6 +3,10 @@ import os
 
 import psycopg
 import streamlit as st
+from dotenv import load_dotenv
+
+
+load_dotenv()
 
 st.title("HR Data Architecture")
 
@@ -20,4 +24,10 @@ try:
 except Exception as e:
     st.error(f"Could not connect to Postgres: {e}")
 
-    
+st.set_page_config(
+    page_title="HR Dashboard",
+    page_icon="📊",
+    layout="wide",
+)
+
+st.write("Use the pages in the sidebar to open the dashboard or manager page.")
