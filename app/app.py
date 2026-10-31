@@ -1,4 +1,4 @@
-#This is a tester to see if the DB is up and running
+# Home page: checks that Postgres is up and running
 import os
 
 import psycopg
@@ -6,6 +6,8 @@ import streamlit as st
 from dotenv import load_dotenv
 
 load_dotenv()
+
+st.set_page_config(page_title="HR Dashboard", page_icon="📊", layout="wide")
 
 st.title("HR Data Architecture")
 
@@ -23,4 +25,4 @@ try:
 except Exception as e:
     st.error(f"Could not connect to Postgres: {e}")
 
-    
+st.write("Use the pages in the sidebar to open the dashboard or manager page.")
