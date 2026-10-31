@@ -708,14 +708,14 @@ with tab6:
                 key="project_end_date",
             )
 
-            budget = st.number_input(
-                "Budget (optional)",
-                min_value=0.0,
-                value=0.0,
-                step=100.0,
-                key="project_budget",
-            )
-            submitted = st.button("Add Project")
+        budget = st.number_input(
+            "Budget (optional)",
+            min_value=0.0,
+            value=0.0,
+            step=100.0,
+            key="project_budget",
+        )
+        submitted = st.button("Add Project")
 
         if submitted:
             if not project_name.strip():
@@ -885,23 +885,26 @@ with tab7:
     if not employees or not projects:
         st.warning("Please add employees and projects first.")
     else:
-        with st.form("assignment_form"):
-            selected_employee = st.selectbox(
-                "Employee",
-                employees,
-                format_func=lambda row: f"{row[1]} {row[2]} (ID: {row[0]})",
-            )
-            selected_project = st.selectbox(
-                "Project", projects, format_func=lambda row: row[1]
-            )
-            project_role = st.text_input("Project role (optional)")
-            assigned_from = st.date_input("Assigned from", value=date.today())
+        selected_employee = st.selectbox(
+            "Employee",
+            employees,
+            format_func=lambda row: f"{row[1]} {row[2]} (ID: {row[0]})",
+            key="assign_employee",
+        )
+        selected_project = st.selectbox(
+            "Project",
+            projects,
+            format_func=lambda row: row[1],
+            key="assign_project",
+        )
+        project_role = st.text_input("Project role (optional)", key="assign_role")
+        assigned_from = st.date_input("Assigned from", value=date.today(), key="assign_from")
+
         has_assigned_to = st.checkbox("Add assignment end date")
         assigned_to = None
         if has_assigned_to:
-            assigned_to = st.date_input(
-                "Assigned to", value=assigned_from
-            )
+            assigned_to = st.date_input("Assigned to", value=assigned_from, key="assign_to")
+
         submitted = st.button("Assign Employee")
 
         if submitted:
@@ -937,6 +940,7 @@ with tab7:
                assigned_from, assigned_to
         FROM project_assignments
         ORDER BY assigned_from DESC
+        LIMIT 200
         """
     )
 
@@ -1101,6 +1105,7 @@ with tab8:
                work_date, hours, is_chargeable
         FROM timesheets
         ORDER BY work_date DESC
+        LIMIT 200
         """
     )
 
@@ -1229,6 +1234,7 @@ with tab9:
         SELECT feedback_id, project_id, rating, comment
         FROM client_feedback
         ORDER BY feedback_date DESC
+        LIMIT 200
         """
     )
 

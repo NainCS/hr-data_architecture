@@ -11,14 +11,16 @@ def load_data(sql, params=None):
     """A message will be displayed if the query fails. The query_warehouse will close the connection after each query."""
     try:
         return query_warehouse(sql, params)
-    except Exception:
+    except Exception: 
         st.warning("Data is updating, please try again in a minute.")
         return None
 
 
 # ── Filters ──────────────────────────────────────────────────────────────
 
-year = st.selectbox("Year", [2026, 2025])
+years = load_data("SELECT DISTINCT year FROM main_gold.dim_date ORDER BY year DESC")
+year_options = [int(y) for y in years["year"]] if years is not None else [2026]
+year = st.selectbox("Year", year_options)
 
 
 # ── KPI cards ────────────────────────────────────────────────────────────
@@ -203,8 +205,7 @@ bonus = load_data(
         cur.department_name,
         b.billable_hours,
         cur.performance_review,
-        b.billable_hours >= 400
-            AND cur.performance_review >= 4 AS bonus_eligible
+        COALESCE(b.billable_hours >= 400 AND cur.performance_review >= 4, FALSE) AS bonus_eligible
     FROM billable b
     JOIN main_gold.dim_employee cur
       ON b.employee_id = cur.employee_id
