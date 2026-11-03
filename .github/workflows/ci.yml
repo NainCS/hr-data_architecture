@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [master]
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: hr_user
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: hr
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      POSTGRES_USER: hr_user
+      POSTGRES_PASSWORD: ci_password
+      POSTGRES_DB: hr
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+
+    steps:
+      - name: Download the repo
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install Python packages
+        run: uv sync
+
+      - name: Create the OLTP tables
+        run: PGPASSWORD=$POSTGRES_PASSWORD psql -h localhost -U $POSTGRES_USER -d $POSTGRES_DB -f database/schema.sql
+
+      - name: Create the data folder
+        run: mkdir -p data
+
+      - name: Generate sample data
+        run: uv run python pipeline/generator.py
+
+      - name: Extract to bronze
+        run: uv run python pipeline/extractor.py
+
+      - name: dbt build (models + all tests)
+        working-directory: hr_dbt
+        run: uv run dbt build
