@@ -3,31 +3,28 @@ import os
 
 import psycopg
 import streamlit as st
-from dotenv import load_dotenv
-
-
-load_dotenv()
 
 st.title("HR Data Architecture")
 
-try:
-    with psycopg.connect(
-        host=os.environ["POSTGRES_HOST"],
-        port=os.environ["POSTGRES_PORT"],
-        dbname=os.environ["POSTGRES_DB"],
-        user=os.environ["POSTGRES_USER"],
-        password=os.environ["POSTGRES_PASSWORD"],
-        connect_timeout=3,
-    ) as conn:
-        version = conn.execute("SELECT version()").fetchone()[0]
-    st.success(f"Connected to Postgres: {version}")
-except Exception as e:
-    st.error(f"Could not connect to Postgres: {e}")
 
-st.set_page_config(
-    page_title="HR Dashboard",
-    page_icon="📊",
-    layout="wide",
-)
+left, right = st.columns(2)
 
-st.write("Use the pages in the sidebar to open the dashboard or manager page.")
+with left: 
+    st.subheader("Manager Insert")
+    st.write("Add or update information.")
+    st.page_link(
+        "pages/1_Manager_Insert.py", 
+        label="Open Manager Insert", 
+        icon="✏️",
+        use_container_width=True,
+    )
+
+with right: 
+    st.subheader("Dashboard")
+    st.write("View summaries and charts.")
+    st.page_link(
+        "pages/2_Dashboard.py", 
+        label="Open Dashboard",
+        icon="📈", 
+        use_container_width=True,
+    )
