@@ -58,6 +58,7 @@ models:
     columns:
       - name: feedback_id
         data_tests: [unique, not_null]
+        
 unit_tests:
   - name: employees_silver_dedup_latest_ci
     description: "Employee 1 has two versions: only the newest (level 3) must survive."
