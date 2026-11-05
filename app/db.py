@@ -1,7 +1,14 @@
 import os
-import psycopg
 from pathlib import Path
+
 import duckdb
+import psycopg
+from dotenv import load_dotenv
+
+# Read the database settings from .env (project root) into os.environ
+load_dotenv()
+
+DWH_PATH = Path(__file__).resolve().parents[1] / "data" / "hr.duckdb"
 
 
 def get_connection():
@@ -34,10 +41,8 @@ def update_record(query, params):
         cursor = conn.execute(query, params)
         return cursor.rowcount
 
-DWH_PATH = Path(__file__).resolve().parents[1] / "data" / "hr.duckdb"
-
 
 def query_warehouse(sql, params=None):
-    """Open a read-only connection, execute a query once, and then close the connection."""
+    """Open a read-only DuckDB connection, run one query, then close it."""
     with duckdb.connect(str(DWH_PATH), read_only=True) as con:
         return con.execute(sql, params or []).df()
