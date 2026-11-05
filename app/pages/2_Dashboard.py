@@ -216,7 +216,7 @@ bonus = load_data(
 )
 
 if bonus is not None:
-    st.dataframe(bonus, use_container_width=True, hide_index=True)
+    st.dataframe(bonus, width="stretch", hide_index=True)
 
 
 # ── Promotion eligibility ────────────────────────────────────────────────
@@ -246,4 +246,4 @@ promotion = load_data(
 )
 
 if promotion is not None:
-    st.dataframe(promotion, use_container_width=True, hide_index=True)
+    st.dataframe(promotion, width="stretch", hide_index=True)

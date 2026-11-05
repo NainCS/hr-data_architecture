@@ -58,3 +58,18 @@ models:
     columns:
       - name: feedback_id
         data_tests: [unique, not_null]
+        
+unit_tests:
+  - name: employees_silver_dedup_latest_ci
+    description: "Employee 1 has two versions: only the newest (level 3) must survive."
+    model: employees_silver
+    given:
+      - input: source('bronze', 'employees')
+        rows:
+          - {employee_id: 1, level_id: 2, updated_at: "2026-01-01"}  # old version -> dropped
+          - {employee_id: 1, level_id: 3, updated_at: "2026-02-01"}  # new version -> kept
+          - {employee_id: 2, level_id: 1, updated_at: "2026-01-01"}  # only version -> kept
+    expect:
+      rows:
+        - {employee_id: 1, level_id: 3}
+        - {employee_id: 2, level_id: 1}
