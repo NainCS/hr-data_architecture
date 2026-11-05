@@ -1,7 +1,3 @@
-#This is a tester to see if the DB is up and running
-import os
-
-import psycopg
 import streamlit as st
 
 st.title("HR Data Architecture")
