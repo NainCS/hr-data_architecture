@@ -19,11 +19,36 @@ st.write(
     "average client rating, and bonus and promotion eligibility."
 )
 
-col1, col2 = st.columns(2)
-col1.page_link("pages/1_Manager_Insert.py", label="Manager pages (login required)", icon="📝")
-col2.page_link("pages/2_Dashboard.py", label="Dashboard", icon="📊")
+st.subheader("Welcome to your HR workspace")
+st.caption("Choose a workspace to get started.")
+
+card1, card2 = st.columns(2)
+
+with card1:
+    with st.container(border=True):
+        st.markdown("### 📝 Manager workspace")
+        st.write("Add and maintain employee and project records.")
+        st.page_link(
+            "pages/1_Manager_Insert.py",
+            label="Open Manager pages",
+            icon="➡️",
+            use_container_width=True,
+        )
+
+with card2:
+    with st.container(border=True):
+        st.markdown("### 📊 Insights dashboard")
+        st.write("Explore working hours, client ratings, and eligibility insights.")
+        st.page_link(
+            "pages/2_Dashboard.py",
+            label="Open Dashboard",
+            icon="➡️",
+            use_container_width=True,
+        )
 
 st.divider()
+
+col1, col2 = st.columns(2)
 
 try:
     with psycopg.connect(
