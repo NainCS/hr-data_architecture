@@ -126,3 +126,5 @@ CREATE TRIGGER trg_projects_updated_at            BEFORE UPDATE ON projects     
 CREATE TRIGGER trg_project_assignments_updated_at BEFORE UPDATE ON project_assignments FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER trg_timesheets_updated_at          BEFORE UPDATE ON timesheets          FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER trg_client_feedback_updated_at     BEFORE UPDATE ON client_feedback     FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE INDEX idx_timesheets_updated_at ON timesheets (updated_at);
