@@ -30,6 +30,8 @@ require_manager_login()
 
 st.title("Manager")
 st.write("Add new records to the HR database.")
+if "flash" in st.session_state:
+    st.success(st.session_state.pop("flash"))
 
 # Load existing records for dropdown menus
 try:
@@ -152,7 +154,7 @@ with tab1:
                     )
 
                     if rows:
-                        st.success("Country updated successfully.")
+                        st.session_state["flash"] = "Country updated successfully."
                         st.rerun()
                     else:
                         st.warning("Country was not found.")
@@ -228,7 +230,7 @@ with tab2:
                     )
 
                     if rows:
-                        st.success("Department updated successfully.")
+                        st.session_state["flash"] = "Department updated successfully."
                         st.rerun()
                     else:
                         st.warning("Department was not found.")
@@ -321,7 +323,7 @@ with tab3:
                     )
 
                     if rows:
-                        st.success("Job level updated successfully.")
+                        st.session_state["flash"] = "Job level updated successfully."
                         st.rerun()
                     else:
                         st.warning("Job level was not found.")
@@ -443,7 +445,7 @@ with tab4:
                     )
 
                     if rows:
-                        st.success("Client updated successfully.")
+                        st.session_state["flash"] = "Client updated successfully."
                         st.rerun()
                     else:
                         st.warning("Client was not found.")
@@ -661,7 +663,7 @@ with tab5:
                     )
 
                     if rows:
-                        st.success("Employee updated successfully.")
+                        st.session_state["flash"] = "Employee updated successfully."
                         st.rerun()
                     else:
                         st.warning("Employee was not found.")
@@ -862,7 +864,7 @@ with tab6:
                     )
 
                     if rows:
-                        st.success("Project updated successfully.")
+                        st.session_state["flash"] = "Project updated successfully."
                         st.rerun()
                     else:
                         st.warning("Project was not found.")
@@ -1036,7 +1038,7 @@ with tab7:
                     )
 
                     if rows:
-                        st.success("Assignment updated successfully.")
+                        st.session_state["flash"] = "Assignment updated successfully."
                         st.rerun()
                     else:
                         st.warning("Assignment was not found.")
@@ -1184,7 +1186,7 @@ with tab8:
                 )
 
                 if rows:
-                    st.success("Timesheet updated successfully.")
+                    st.session_state["flash"] = "Timesheet updated successfully."
                     st.rerun()
                 else:
                     st.warning("Timesheet was not found.")
@@ -1295,7 +1297,7 @@ with tab9:
                 )
 
                 if rows:
-                    st.success("Feedback updated successfully.")
+                    st.session_state["flash"] = "Feedback updated successfully."
                     st.rerun()
                 else:
                     st.warning("Feedback was not found.")
